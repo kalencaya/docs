@@ -153,6 +153,14 @@ uv run python examples/smoke_test.py
 
 直接 SQL、清理和故障排查命令见 [完整 demo 文档](examples/README.md)。
 
+## 完整部署
+
+启动各个服务：
+
+```bash
+scripts/start.sh --service cm
+```
+
 
 
 ## 参考链接

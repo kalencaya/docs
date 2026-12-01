@@ -99,3 +99,93 @@ t3 service status
 t3 pair
 ```
 
+## orca
+
+[orca](https://github.com/stablyai/orca) 是一个桌面应用，在 linux 上以 server 形式运行，不启动桌面窗口，并通过手机端或其他电脑桌面端访问 orca server。
+
+下载后先安装 xvfb。orca 在 linux 检测缺少 `DISPLAY` 时会启动 xvfb，需预先安装 xvfb，具体安装命令可让大模型提供：
+
+```bash
+sudo dnf install xorg-x11-server-Xvfb -y
+```
+
+尝试启动，验证环境：
+
+```bash
+LIBGL_ALWAYS_SOFTWARE=1 ./orca-linux.AppImage serve --port 6768
+```
+
+如果出现报错，错误信息说明缺少依赖或文件，则需要补足依赖，直到能够正常启动
+
+在腾讯云 opencloudos 上需安装如下依赖：
+
+```bash
+yum install -y libgbm alsa-lib
+```
+
+### systemd 
+
+确定能够正常启动后，配置 systemd。
+
+`--pairing-address` 替换为可供外界连接的公网ip。
+
+```bash
+mkdir -p /etc/systemd/system && touch /etc/systemd/system/orca-serve.service
+
+cat > /etc/systemd/system/orca-serve.service <<'EOF'
+[Unit]
+Description=Orca runtime server
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=agent-user
+WorkingDirectory=/home/agent-user/orca
+Environment=LIBGL_ALWAYS_SOFTWARE=1
+ExecStart=/home/agent-user/orca/orca-linux.AppImage serve --port 6768 --pairing-address <my-open-ip>
+StandardOutput=journal
+StandardError=journal
+KillMode=mixed
+Restart=on-failure
+RestartPreventExitStatus=3
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+
+
+EOF
+```
+
+启动
+
+```bash
+systemctl daemon-reload
+systemctl enable --now orca-serve.service
+systemctl disable orca-serve.service
+systemctl start orca-serve.service
+systemctl stop orca-serve.service
+systemctl restart orca-serve.service
+
+journalctl -u orca-serve.service -f
+```
+
+启动成功后，通过日志检索出配对链接：
+
+```bash
+journalctl -u orca-serve.service -o cat \
+  | jq -Rrc 'fromjson? | select(.type == "orca_server_ready" and .schemaVersion == 1)'
+```
+
+安装 skill。linux server 没有设置界面，该用 cli 安装：
+
+```bash
+
+orca skills install                                   # 列出可安装技能
+orca skills install --skill orca-cli --skill orchestration
+orca skills install --all --dry-run                   # 只打印将执行的命令
+```
+
