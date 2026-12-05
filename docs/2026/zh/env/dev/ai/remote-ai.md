@@ -10,11 +10,11 @@
 sudo useradd -m -s /bin/bash agent-user
 echo "agent-user:123456" | sudo chpasswd
 sudo chown -R agent-user:agent-user /home/agent-user
-# 切换到
+# 切换到 agent-user，后续所有操作都在 agent-user 账号下
 su - agent-user
 ```
 
-通过 [mise](../language/mise.md) 安装如下环境：
+通过 [mise](../language/mise.md) 安装如下环境，mise 也安装在 `agent-user` 用户下
 
 ```bash
 # 安装 node
