@@ -14,7 +14,7 @@ sudo chown -R agent-user:agent-user /home/agent-user
 su - agent-user
 ```
 
-通过 mise 安装如下环境：
+通过 [mise](../language/mise.md) 安装如下环境：
 
 ```bash
 # 安装 node
