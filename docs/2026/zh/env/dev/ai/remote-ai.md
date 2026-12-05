@@ -4,7 +4,7 @@
 
 ## 环境
 
-切换用户
+切换用户。**claude code 只能运行在非 root 账号**
 
 ```bash
 sudo useradd -m -s /bin/bash agent-user
