@@ -60,12 +60,6 @@ _.python.venv = { path = ".venv", create = true, uv_create_args = ["--seed"]  }
 python.uv_venv_auto = "create|source"
 ```
 
-maven 需要额外安装插件：
-
-```bash
-mise plugin install maven
-```
-
 配置好文件后：
 
 ```bash
