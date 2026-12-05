@@ -31,13 +31,20 @@ java -version
 # 安装 maven
 mise use --global maven@3.9.16
 mvn -v
-# 阿里云代理配置在 mise 的全局配置中
+# 阿里云代理配置在 mise 的全局配置中。失败了，大模型给的是错的
 mvn help:effective-settings
 
 # 安装 python
 mise use --global python@3.12
 python --version
 ```
+
+## Agent
+
+安装 agent
+
+* claude code。`npm install -g @anthropic-ai/claude-code`
+* codex。`npm install -g @openai/codex`
 
 ## 模型网关
 
@@ -47,19 +54,15 @@ python --version
 
 ```bash
 curl -fsSL https://usemagpie.ai/install.sh | sh -s -- --mirror https://gh-proxy.com/
-
 ```
 
 本地 ssh 配置端口转发，打开 magpie web 页面进行模型配置，以 [tabby](https://tabby.sh/) 为例：
 
+启动 magpie web 页面配置 agent
 
-
-## Agent
-
-安装 agent
-
-* claude code。`npm install -g @anthropic-ai/claude-code`
-* codex。`npm install -g @openai/codex`
+```bash
+magpie web
+```
 
 ## T3 Code
 
@@ -69,7 +72,7 @@ export T3CODE_RELEASE_BASE_URL=https://gh-proxy.com/https://github.com/pingdotgg
 export T3CODE_TELEMETRY_ENABLED=false
 
 ## npm 方式安装
-npm install -g t3@0.1.7
+npm install -g t3@0.1.13
 t3 service install
 ```
 
