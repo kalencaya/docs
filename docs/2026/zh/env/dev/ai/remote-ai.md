@@ -151,9 +151,9 @@ yum install -y libgbm alsa-lib
 `--pairing-address` 替换为可供外界连接的公网ip。
 
 ```bash
-mkdir -p /etc/systemd/system && touch /etc/systemd/system/orca-serve.service
+mkdir -p ~/.config/systemd/user && touch ~/.config/systemd/user/orca-serve.service
 
-cat > /etc/systemd/system/orca-serve.service <<'EOF'
+cat > ~/.config/systemd/user/orca-serve.service <<'EOF'
 [Unit]
 Description=Orca runtime server
 After=network-online.target
@@ -171,8 +171,8 @@ StandardOutput=journal
 StandardError=journal
 KillMode=mixed
 Restart=on-failure
-RestartPreventExitStatus=3
-RestartSec=5
+RestartPreventExitStatus=1
+RestartSec=10
 
 [Install]
 WantedBy=multi-user.target
@@ -183,12 +183,12 @@ EOF
 启动
 
 ```bash
-systemctl daemon-reload
-systemctl enable --now orca-serve.service
-systemctl disable orca-serve.service
-systemctl start orca-serve.service
-systemctl stop orca-serve.service
-systemctl restart orca-serve.service
+systemctl --user daemon-reload
+systemctl --user enable --now orca-serve.service
+systemctl --user disable orca-serve.service
+systemctl --user start orca-serve.service
+systemctl --user stop orca-serve.service
+systemctl --user restart orca-serve.service
 ```
 
 启动遇到问题，可查看日志
