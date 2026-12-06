@@ -58,7 +58,9 @@ curl -fsSL https://usemagpie.ai/install.sh | sh -s -- --mirror https://gh-proxy.
 
 本地 ssh 配置端口转发，打开 magpie web 页面进行模型配置，以 [tabby](https://tabby.sh/) 为例：
 
-启动 magpie web 页面配置 agent
+![ssh-port-forward](images/ssh-port-forward.png)
+
+启动 magpie web 页面配置 agent，打开 `magpie web` 显示的链接，本地电脑通过 ssh 端口转发可以访问 linux 上的页面，确保 magpie 无法从外界访问，环境只留在本地
 
 ```bash
 magpie web
@@ -102,14 +104,22 @@ t3 service status
 t3 pair
 ```
 
-## orca
+## Orca
 
 [orca](https://github.com/stablyai/orca) 是一个桌面应用，在 linux 上以 server 形式运行，不启动桌面窗口，并通过手机端或其他电脑桌面端访问 orca server。
 
 下载后先安装 xvfb。orca 在 linux 检测缺少 `DISPLAY` 时会启动 xvfb，需预先安装 xvfb，具体安装命令可让大模型提供：
 
 ```bash
-sudo dnf install xorg-x11-server-Xvfb -y
+sudo dnf install xorg-x11-server-Xvfb jq -y
+```
+
+下载客户端：
+
+```bash
+wget https://gh-proxy.com/https://github.com/stablyai/orca/releases/latest/download/orca-linux.AppImage
+
+chmod +x orca-linux.AppImage
 ```
 
 尝试启动，验证环境：
