@@ -66,6 +66,14 @@ curl -fsSL https://usemagpie.ai/install.sh | sh -s -- --mirror https://gh-proxy.
 magpie web
 ```
 
+启动 magpie 网关
+
+```bash
+magpie daemon install
+```
+
+
+
 ## T3 Code
 
 ```bash
@@ -117,7 +125,7 @@ sudo dnf install xorg-x11-server-Xvfb jq -y
 下载客户端：
 
 ```bash
-wget https://gh-proxy.com/https://github.com/stablyai/orca/releases/latest/download/orca-linux.AppImage
+mkdir orca && cd orca && wget https://gh-proxy.com/https://github.com/stablyai/orca/releases/latest/download/orca-linux.AppImage
 
 chmod +x orca-linux.AppImage
 ```
@@ -169,7 +177,6 @@ RestartSec=5
 [Install]
 WantedBy=multi-user.target
 
-
 EOF
 ```
 
@@ -182,23 +189,33 @@ systemctl disable orca-serve.service
 systemctl start orca-serve.service
 systemctl stop orca-serve.service
 systemctl restart orca-serve.service
+```
 
+启动遇到问题，可查看日志
+
+```bash
 journalctl -u orca-serve.service -f
 ```
 
-启动成功后，通过日志检索出配对链接：
+orca 在 linux 上的命令为 `orca-ide`。配对：
 
 ```bash
-journalctl -u orca-serve.service -o cat \
-  | jq -Rrc 'fromjson? | select(.type == "orca_server_ready" and .schemaVersion == 1)'
+## 生成桌面客户端配对链接
+orca-ide pair --address <my-open-ip>
+## 生成手机客户端配对链接
+orca-ide pair --address <my-open-ip> --mobile
 ```
 
-安装 skill。linux server 没有设置界面，该用 cli 安装：
+初始化 orca 环境
 
 ```bash
-
-orca skills install                                   # 列出可安装技能
-orca skills install --skill orca-cli --skill orchestration
-orca skills install --all --dry-run                   # 只打印将执行的命令
+# 添加 agent
+## 查看已安装的 agent。orca 会自动检测已安装的 agent，orca 无需操作
+orca-ide agent installed
+# 添加 skill
+## 添加指定 skill
+orca-ide skills install --skill orca-cli --skill orchestration --skill orca-computer-use
+## 添加所有 skill
+orca-ide skills install --all --dry-run                   # 只打印将执行的命令
 ```
 
