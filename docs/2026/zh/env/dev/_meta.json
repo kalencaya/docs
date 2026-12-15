@@ -31,6 +31,11 @@
     "label": "nav.env.dev.ai"
   },
   {
+    "type": "dir",
+    "name": "skill",
+    "label": "nav.env.dev.skill"
+  },
+  {
     "type": "file",
     "name": "resource",
     "label": "nav.env.dev.resource"

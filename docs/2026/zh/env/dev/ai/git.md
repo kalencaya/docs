@@ -12,4 +12,7 @@ yum install -y gh
 gh --version
 
 gh auth login
+
+git config --global user.name "kalencaya" 
+git config --global user.email "1942460489@qq.com" 
 ```

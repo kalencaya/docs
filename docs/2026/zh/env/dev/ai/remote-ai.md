@@ -18,7 +18,7 @@ su - agent-user
 
 ```bash
 # 安装 node
-mise use --global node@24
+mise use --global node@24.23.0
 node -v
 # 配置 npm 镜像源
 npm config set registry https://registry.npmmirror.com

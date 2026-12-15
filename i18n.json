@@ -56,6 +56,10 @@
     "zh": "AI",
     "en": "AI"
   },
+  "nav.env.dev.skill": {
+    "zh": "SKILL",
+    "en": "SKILL"
+  },
   "nav.env.dev.resource": {
     "zh": "资源",
     "en": "Resource"
