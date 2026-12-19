@@ -143,14 +143,13 @@ python3 scripts/init_local.py
 
 ```ini
 CORS_ALLOWED_ORIGINS=http://localhost:3000,http://127.0.0.1:3000,http://<my-ip>:3000,http://localhost:3100,http://127.0.0.1:3100,http://<my-ip>:3100
-# QWENPAW_DATA_CORS_ORIGINS=http://localhost:3000,http://127.0.0.1:3000,http://localhost:3100,http://127.0.0.1:3100
-# QWENPAW_DATA_CORS_ALLOW_ORIGINS=http://localhost:3000,http://127.0.0.1:3000,http://localhost:3100,http://127.0.0.1:3100
+
 QWENPAW_DATA_FRONTEND_ALLOWED_HOSTS=<my-ip>
+# 自定义一串长长的配置
 QWENPAW_DATA_API_TOKEN=lkaeulae7ahstqgbka15egb65afvdbghdssjajhdywehdxnks8276456ehbdxbshshg
 
 FRONTEND_HOST=0.0.0.0
-# 注释此配置
-# VITE_AUTH_URL=http://localhost:8088 
+VITE_AUTH_URL=http://<my-ip>:8088 
 VITE_AUTH_FRONTEND_URL=http://<my-ip>:3000
 VITE_DEFAULT_APP_URL=http://<my-ip>:3000
 VITE_CONTEXT_FRONTEND_URL=http://<my-ip>:3000
@@ -168,6 +167,14 @@ VITE_HOST_FRONTEND_URL=http://<my-ip>:3100
         --host "${FRONTEND_HOST:-127.0.0.1}" \
         --port "${host_frontend_port}" \
         --strictPort
+        
+  auth_api_args=(
+    -m uvicorn
+    qwenpaw_data_auth.server:app
+    ## --host 127.0.0.1
+    --host "${FRONTEND_HOST:-127.0.0.1}"
+    --port "${auth_port}"
+  )
 ```
 
 修改 `scripts/start_context.sh` 脚本：
