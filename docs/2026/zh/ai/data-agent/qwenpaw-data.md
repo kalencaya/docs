@@ -1,8 +1,8 @@
 # QwenPaw-Data
 
-
-
 ## 安装部署
+
+部署仍依赖代码仓库指导，本文中只描述在部署过程中遇到的主要步骤和卡点
 
 ### 环境变量
 
@@ -27,7 +27,7 @@ EMBED_MODEL=text-embedding-v3
 EMBED_DIM=1024
 ```
 
-#### 本地部署
+### 本地部署
 
 本地部署，只能通过 `localhost`、`127.0.0.1` 访问，无需开启鉴权
 
@@ -118,7 +118,7 @@ NPM_REGISTRY="https://registry.npmmirror.com" \
 * chat。http://localhost:3100
 * databridge。http://localhost:3000/data-source
 
-#### 服务器部署
+### 服务器部署
 
 服务器部署，开启鉴权
 
