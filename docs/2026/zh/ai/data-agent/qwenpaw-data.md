@@ -39,28 +39,12 @@ export NPM_REGISTRY="https://registry.npmmirror.com"
 python3 scripts/init_local.py
 ```
 
-脚本中会自动初始化部分环境变量到 `.env` 文件中，一般内容如下：
+脚本中会自动初始化部分环境变量到 `.env` 文件中，需作一点调整后：
 
 ```ini
 ## 这里的内容是启动脚本自动添加的，一般无需手动添加或修改，除了 CORS_ALLOWED_ORIGINS
-QWENPAW_DATA_AUTH_SECRET=58253d5f0951be371c5b1921c1c3092afa86d15710c096e1ce77ba41919d41e0
-QWENPAW_DATA_PLATFORM_BOOTSTRAP_TOKEN=9ee34150c4ce84c72a4b497e91718a023c46894c93e6ea10443e9a0cdf0ebe6f
-QWENPAW_DATA_DB_URL=sqlite+aiosqlite:////Users/mac/Documents/repository/github/QwenPaw-Data/qwenpaw_data.db
-QWENPAW_DATA_SERVICE_SECRET=b44c19e8eba058101ea028d07addb5cf84edc56a463fb7eb005dc124ef7db9fe
-QWENPAW_DATA_AUTH_URL=http://localhost:8088
-QWENPAW_DATA_CM_BASE_URL=http://localhost:8765
-QWENPAW_DATA_HOST_BASE_URL=http://localhost:8089
-QWENPAW_DATA_ENV=development
 ## 生成的配置只包含 localhost，需手动修改为
 ## CORS_ALLOWED_ORIGINS=http://localhost:3000,http://127.0.0.1:3000,http://localhost:3100,http://127.0.0.1:3100
-CORS_ALLOWED_ORIGINS=http://localhost:3000,http://localhost:3100
-VITE_AUTH_URL=http://localhost:8088
-VITE_AUTH_FRONTEND_URL=http://localhost:3000
-VITE_DEFAULT_APP_URL=http://localhost:3000
-VITE_CONTEXT_FRONTEND_URL=http://localhost:3000
-VITE_HOST_FRONTEND_URL=http://localhost:3100
-QWENPAW_DATA_WORKSPACE_DATA_ROOT=/Users/mac/Documents/repository/github/QwenPaw-Data/data/workspaces
-QWENPAW_DATA_WORKSPACE_SECRET_ROOT=/Users/mac/Documents/repository/github/QwenPaw-Data/data/workspaces/.secrets
 ```
 
 如果遇到了启动卡在 `Building dbt-core-experimental-parser==2.0.0rc1`，最后显示 `dbt_core_experimental_parser` 报错，可以手动安装：
@@ -139,7 +123,7 @@ export NPM_REGISTRY="https://registry.npmmirror.com"
 python3 scripts/init_local.py
 ```
 
-同样对初始化脚本新增的 `.env` 配置进行调整：
+同样对初始化脚本新增的 `.env` 配置进行调整，`<my-ip>` 替换为服务器真实的 ip 地址
 
 ```ini
 CORS_ALLOWED_ORIGINS=http://localhost:3000,http://127.0.0.1:3000,http://<my-ip>:3000,http://localhost:3100,http://127.0.0.1:3100,http://<my-ip>:3100
@@ -156,7 +140,7 @@ VITE_CONTEXT_FRONTEND_URL=http://<my-ip>:3000
 VITE_HOST_FRONTEND_URL=http://<my-ip>:3100
 ```
 
-修改 `scripts/start.sh` 脚本：
+修改 `scripts/start.sh` 脚本使 `FRONTEND_HOST` 生效：
 
 ```bash
     exec env QWENPAW_DATA_DIRECT_SERVICES=1 QWENPAW_DATA_HOST_API_BASE_URL="http://localhost:${host_api_port}" \
@@ -177,7 +161,7 @@ VITE_HOST_FRONTEND_URL=http://<my-ip>:3100
   )
 ```
 
-修改 `scripts/start_context.sh` 脚本：
+修改 `scripts/start_context.sh` 脚本使 `FRONTEND_HOST` 生效：
 
 ```bash
   printf ' %q' \
