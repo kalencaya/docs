@@ -32,8 +32,8 @@
   },
   {
     "type": "dir",
-    "name": "skill",
-    "label": "nav.env.dev.skill"
+    "name": "skills",
+    "label": "nav.env.dev.skills"
   },
   {
     "type": "file",

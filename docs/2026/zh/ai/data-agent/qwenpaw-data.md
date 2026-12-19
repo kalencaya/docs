@@ -143,16 +143,50 @@ python3 scripts/init_local.py
 
 ```ini
 CORS_ALLOWED_ORIGINS=http://localhost:3000,http://127.0.0.1:3000,http://<my-ip>:3000,http://localhost:3100,http://127.0.0.1:3100,http://<my-ip>:3100
-## AUTH_ALLOWED_REDIRECT_ORIGINS=http://localhost:3000,http://127.0.0.1:3000,http://localhost:3100,http://127.0.0.1:3100
+# QWENPAW_DATA_CORS_ORIGINS=http://localhost:3000,http://127.0.0.1:3000,http://localhost:3100,http://127.0.0.1:3100
+# QWENPAW_DATA_CORS_ALLOW_ORIGINS=http://localhost:3000,http://127.0.0.1:3000,http://localhost:3100,http://127.0.0.1:3100
+QWENPAW_DATA_FRONTEND_ALLOWED_HOSTS=<my-ip>
+QWENPAW_DATA_API_TOKEN=lkaeulae7ahstqgbka15egb65afvdbghdssjajhdywehdxnks8276456ehbdxbshshg
 
-QWENPAW_DATA_CORS_ORIGINS=http://localhost:3000,http://127.0.0.1:3000,http://localhost:3100,http://127.0.0.1:3100
-QWENPAW_DATA_CORS_ALLOW_ORIGINS=http://localhost:3000,http://127.0.0.1:3000,http://localhost:3100,http://127.0.0.1:3100
-
-
+FRONTEND_HOST=0.0.0.0
+# 注释此配置
+# VITE_AUTH_URL=http://localhost:8088 
 VITE_AUTH_FRONTEND_URL=http://<my-ip>:3000
 VITE_DEFAULT_APP_URL=http://<my-ip>:3000
 VITE_CONTEXT_FRONTEND_URL=http://<my-ip>:3000
 VITE_HOST_FRONTEND_URL=http://<my-ip>:3100
+```
+
+修改 `scripts/start.sh` 脚本：
+
+```bash
+    exec env QWENPAW_DATA_DIRECT_SERVICES=1 QWENPAW_DATA_HOST_API_BASE_URL="http://localhost:${host_api_port}" \
+      QWENPAW_DATA_AUTH_URL="${auth_origin}" \
+      SERVICE_BASE_URL="${QWENPAW_DATA_CM_BASE_URL:-http://localhost:${context_port}}" \
+      "${host_frontend_root}/node_modules/.bin/vite" \
+        ## --host "127.0.0.1" \
+        --host "${FRONTEND_HOST:-127.0.0.1}" \
+        --port "${host_frontend_port}" \
+        --strictPort
+```
+
+修改 `scripts/start_context.sh` 脚本：
+
+```bash
+  printf ' %q' \
+    "${vite_bin}" \
+    ## --host "127.0.0.1" \
+    --host "${FRONTEND_HOST:-127.0.0.1}" \
+    --port "${frontend_port}" \
+    --strictPort
+  printf ')\n'
+  
+    exec env VITE_API_BASE_URL="" SERVICE_BASE_URL="${context_url}" \
+      "${vite_bin}" \
+        ## --host "127.0.0.1" \
+        --host "${FRONTEND_HOST:-127.0.0.1}" \
+        --port "${frontend_port}" \
+        --strictPort
 ```
 
 启动
