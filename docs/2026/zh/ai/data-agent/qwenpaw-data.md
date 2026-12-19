@@ -44,7 +44,7 @@ python3 scripts/init_local.py
 ```ini
 ## 这里的内容是启动脚本自动添加的，一般无需手动添加或修改，除了 CORS_ALLOWED_ORIGINS
 ## 生成的配置只包含 localhost，需手动修改为
-## CORS_ALLOWED_ORIGINS=http://localhost:3000,http://127.0.0.1:3000,http://localhost:3100,http://127.0.0.1:3100
+CORS_ALLOWED_ORIGINS=http://localhost:3000,http://127.0.0.1:3000,http://localhost:3100,http://127.0.0.1:3100
 ```
 
 如果遇到了启动卡在 `Building dbt-core-experimental-parser==2.0.0rc1`，最后显示 `dbt_core_experimental_parser` 报错，可以手动安装：
