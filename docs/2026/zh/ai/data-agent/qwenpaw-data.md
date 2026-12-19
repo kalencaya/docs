@@ -39,7 +39,7 @@ export NPM_REGISTRY="https://registry.npmmirror.com"
 python3 scripts/init_local.py
 ```
 
-脚本中会自动初始化部分环境变量到 `.env` 文件中，需作一点调整后：
+脚本中会自动初始化部分环境变量到 `.env` 文件中，脚本添加的环境变量需作一点调整：
 
 ```ini
 ## 这里的内容是启动脚本自动添加的，一般无需手动添加或修改，除了 CORS_ALLOWED_ORIGINS
