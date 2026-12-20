@@ -129,9 +129,12 @@ python3 scripts/init_local.py
 CORS_ALLOWED_ORIGINS=http://localhost:3000,http://127.0.0.1:3000,http://<my-ip>:3000,http://localhost:3100,http://127.0.0.1:3100,http://<my-ip>:3100
 
 QWENPAW_DATA_FRONTEND_ALLOWED_HOSTS=<my-ip>
+QWENPAW_DATA_DOCKER_HOST_ALIAS=<my-ip>
+QWENPAW_DATA_MCP_ALLOWED_HOSTS=<my-ip>,<my-ip>:*
 # 自定义一串长长的配置
 QWENPAW_DATA_API_TOKEN=lkaeulae7ahstqgbka15egb65afvdbghdssjajhdywehdxnks8276456ehbdxbshshg
 
+CONTEXT_HOST=0.0.0.0
 FRONTEND_HOST=0.0.0.0
 VITE_AUTH_URL=http://<my-ip>:8088 
 VITE_AUTH_FRONTEND_URL=http://<my-ip>:3000
@@ -147,7 +150,7 @@ VITE_HOST_FRONTEND_URL=http://<my-ip>:3100
       QWENPAW_DATA_AUTH_URL="${auth_origin}" \
       SERVICE_BASE_URL="${QWENPAW_DATA_CM_BASE_URL:-http://localhost:${context_port}}" \
       "${host_frontend_root}/node_modules/.bin/vite" \
-        ## --host "127.0.0.1" \
+        ## --host "127.0.0.1" \ 删除这一行，使用下面代替
         --host "${FRONTEND_HOST:-127.0.0.1}" \
         --port "${host_frontend_port}" \
         --strictPort
@@ -155,7 +158,7 @@ VITE_HOST_FRONTEND_URL=http://<my-ip>:3100
   auth_api_args=(
     -m uvicorn
     qwenpaw_data_auth.server:app
-    ## --host 127.0.0.1
+    ## --host 127.0.0.1 删除这一行，使用下面代替
     --host "${FRONTEND_HOST:-127.0.0.1}"
     --port "${auth_port}"
   )
@@ -166,7 +169,7 @@ VITE_HOST_FRONTEND_URL=http://<my-ip>:3100
 ```bash
   printf ' %q' \
     "${vite_bin}" \
-    ## --host "127.0.0.1" \
+    ## --host "127.0.0.1" \ 删除这一行，使用下面代替
     --host "${FRONTEND_HOST:-127.0.0.1}" \
     --port "${frontend_port}" \
     --strictPort
@@ -174,7 +177,7 @@ VITE_HOST_FRONTEND_URL=http://<my-ip>:3100
   
     exec env VITE_API_BASE_URL="" SERVICE_BASE_URL="${context_url}" \
       "${vite_bin}" \
-        ## --host "127.0.0.1" \
+        ## --host "127.0.0.1" \ 删除这一行，使用下面代替
         --host "${FRONTEND_HOST:-127.0.0.1}" \
         --port "${frontend_port}" \
         --strictPort
@@ -184,9 +187,10 @@ VITE_HOST_FRONTEND_URL=http://<my-ip>:3100
 
 ```bash
 # 启动
+FRONTEND_HOST="0.0.0.0" \
 UV_DEFAULT_INDEX="https://mirrors.aliyun.com/pypi/simple/" \
 NPM_REGISTRY="https://registry.npmmirror.com" \
-      bash scripts/setup_chat.sh
+      sh scripts/setup_chat.sh
 ```
 
 注册用户。在开启多用户时，脚本会初始化管理员账号，账号信息在 `.env.chat-setup/credentials/` 目录中，`scripts/setup_chat.sh` 脚本输出的日志中会提示这个信息。用户需自行在日志中的目录中查找管理员用户名密码：
@@ -218,8 +222,9 @@ NPM_REGISTRY="https://registry.npmmirror.com" \
 ## 清除数据重新初始化
 
 1. 清除根目录数据。删除 `~/.qwenpaw-data`
-2. 清除数据存储。删除 `/path/to/QwenPaw-Data/qwenpaw-xx.db`
-3. 视情况删除 venv。删除 `/path/to/QwenPaw-Data/.venv` 和 `/path/to/QwenPaw-Data/packages/qwenpaw-data-context/.venv`
+2. 清除db数据存储。删除 `/path/to/QwenPaw-Data/qwenpaw-xx.db`
+3. 清除neo4j数据存储。删除 `/path/to/QwenPaw-Data/data`
+4. 视情况删除 venv。删除 `/path/to/QwenPaw-Data/.venv` 和 `/path/to/QwenPaw-Data/packages/qwenpaw-data-context/.venv`
 
 ## 参考链接
 
