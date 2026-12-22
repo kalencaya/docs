@@ -104,6 +104,13 @@ NPM_REGISTRY="https://registry.npmmirror.com" \
 
 ### 服务器部署
 
+服务器部署需分为 2 部分：
+
+1. 启动。通过 `scripts/start.sh`
+2. 初始化用户。通过 `scripts/setup_chat.sh`
+
+#### 服务器启动
+
 服务器部署，开启鉴权
 
 在 `.env` 中增加如下配置：
@@ -183,11 +190,72 @@ VITE_HOST_FRONTEND_URL=http://<my-ip>:3100
         --strictPort
 ```
 
-启动
+修改 `packages/qwenpaw-data-console/frontend/vite.config.ts` 修复一个路由问题：
+
+```typescript
+export default defineConfig(({ mode }): UserConfig => {
+  const embed = mode === 'embed';
+  const repoRoot = path.resolve(__dirname, '../../..');
+  let outputDirectory = path.resolve(__dirname, 'dist');
+  const directServices = process.env.QWENPAW_DATA_DIRECT_SERVICES === '1';
+  const directProxy: Record<string, ProxyOptions> = {};
+  if (directServices) {
+    const authTarget = process.env.QWENPAW_DATA_AUTH_URL || 'http://127.0.0.1:8088';
+    const contextTarget = process.env.SERVICE_BASE_URL || 'http://127.0.0.1:8765';
+    for (const namespace of ['auth', 'platform', 'users', 'roles', 'workspaces', 'tenants', 'access-requests']) {
+      directProxy[`/api/${namespace}`] = { target: authTarget, changeOrigin: true };
+    }
+    directProxy['/cm-api'] = { target: contextTarget, changeOrigin: true, rewrite: (value) => value.replace(/^\/cm-api/, '/api') };
+    directProxy['/cm-web'] = { target: contextTarget, changeOrigin: true, rewrite: (value) => value.replace(/^\/cm-web/, '/web') };
+    // 新增下面一行
+    directProxy['/api/system/model-config'] = { target: contextTarget, changeOrigin: true };
+    directProxy['/api'] = { target: process.env.QWENPAW_DATA_HOST_API_BASE_URL || 'http://127.0.0.1:8089', changeOrigin: true };
+  }
+```
+
+##### systemctl 启动
 
 ```bash
-# 启动
-FRONTEND_HOST="0.0.0.0" \
+touch /etc/systemd/system/qwenpaw-data.service
+# 添加如下内容
+
+[Unit]
+Description=QwenPaw Data services
+After=network.target docker.service
+Requires=docker.service
+
+[Service]
+Type=simple
+WorkingDirectory=/path/to/QwenPaw-Data
+Environment=HOME=/root
+Environment=PATH=/root/.local/share/mise/installs/node/24.22.3/bin:/root/.local/bin:/root/.cargo/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+Environment=NPM=/root/.local/share/mise/installs/node/24.22.3/bin/npm
+Environment=UV=/root/.local/bin/uv
+Environment=UV_DEFAULT_INDEX=https://mirrors.aliyun.com/pypi/simple/
+Environment=NPM_REGISTRY=https://registry.npmmirror.com
+ExecStart=/bin/bash /path/to/QwenPaw-Data/scripts/start.sh
+Restart=on-failure
+RestartSec=5
+KillMode=mixed
+TimeoutStopSec=30
+
+[Install]
+WantedBy=multi-user.target
+
+
+systemctl daemon-reload
+systemctl enable --now qwenpaw-data
+systemctl status qwenpaw-data
+systemctl stop qwenpaw-data
+systemctl start qwenpaw-data
+systemctl restart qwenpaw-data
+journalctl -u qwenpaw-data -f
+```
+
+#### 初始化用户
+
+```bash
+# 初始化用户，一次性执行即可
 UV_DEFAULT_INDEX="https://mirrors.aliyun.com/pypi/simple/" \
 NPM_REGISTRY="https://registry.npmmirror.com" \
       sh scripts/setup_chat.sh
@@ -223,7 +291,12 @@ NPM_REGISTRY="https://registry.npmmirror.com" \
 
 1. 清除根目录数据。删除 `~/.qwenpaw-data`
 2. 清除db数据存储。删除 `/path/to/QwenPaw-Data/qwenpaw-xx.db`
-3. 清除neo4j数据存储。删除 `/path/to/QwenPaw-Data/data`
+3. 清除neo4j数据存储。
+   1. 删除 `/path/to/QwenPaw-Data/data`。multi-user 模式下多次启动需删除这里，因为会为每个 workspace 启动一个 neo4j 实例并分配新的密码
+   2. 删除 neo4j docker 实例
+      1. 查找 neo4j docker 容器。`docker ps`。一般应该是有 2 个（初始化用户后会拉起一个新的）
+      2. 停止容器。`docker stop <CONTAINER_ID1> <CONTAINER_ID2>`
+      3. 删除容器。`docker rm <CONTAINER_ID1> <CONTAINER_ID2>`。最后一定是删除，不能只停留在停止
 4. 视情况删除 venv。删除 `/path/to/QwenPaw-Data/.venv` 和 `/path/to/QwenPaw-Data/packages/qwenpaw-data-context/.venv`
 
 ## 参考链接
